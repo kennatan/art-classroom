@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美術教室招生｜同一顆梨，七種畫法</title>
+<meta name="description" content="蠟筆、拼貼、素描、水彩、油畫、漫畫與陶土課程，依年齡與程度分班，可線上預約試上。">
+<meta property="og:title" content="美術教室招生｜同一顆梨，七種畫法">
+<meta property="og:description" content="先替一顆梨上色，再看看它在七種媒材裡的樣子。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta name="theme-color" content="#cdb8e8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#start">跳過互動區</a>
+<header class="top">
+  <a class="tag" href="#hero" data-school></a>
+  <a class="tag" href="#book">預約試上</a>
+</header>
+
+<main>
+  <div class="track" id="track">
+    <div class="stage">
+      <canvas id="pear" role="img" aria-label="一顆梨，會隨課程換成不同媒材的畫法"></canvas>
+      <nav class="jump" id="jump" aria-label="課程"></nav>
+    </div>
+    <section class="scene" id="hero" style="--bg:#cdb8e8;--fg:#26122e">
+      <h1 class="sr">換你畫：<span data-school></span>招生中</h1>
+      <p class="big" aria-hidden="true"><span>換</span><span>你</span></p>
+      <div class="band">
+        <p class="lead">這顆梨還沒上色。<br>挑個顏色，直接在上面畫。</p>
+        <div class="palette" id="palette" role="group" aria-label="顏料"></div>
+        <p class="side">從幼兒到成人，七種媒材分班上課。<br><a href="#course-0">往下看同一顆梨的七種畫法</a></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="plain" id="start">
+    <h2>第一次來，<br>先試上一堂。</h2>
+    <ol id="steps"></ol>
+  </section>
+
+  <section class="plain" id="works" hidden><h2>學生作品</h2><div class="photos" id="work-list"></div></section>
+  <section class="plain" id="teachers" hidden><h2>老師</h2><div class="photos" id="teacher-list"></div></section>
+
+  <section class="plain" id="faq">
+    <h2>報名前<br>常問的事</h2>
+    <div id="faq-list"></div>
+  </section>
+
+  <section class="book" id="book">
+    <div class="mine">
+      <canvas id="mine" role="img" aria-label="你在首頁畫的梨"></canvas>
+      <p id="mine-text"></p>
+      <p><button class="text" id="save" type="button">存成圖片</button><a class="text" href="#hero">回去再畫幾筆</a></p>
+    </div>
+    <div>
+      <h2>下一顆，<br>來教室畫。</h2>
+      <p class="intro">留下聯絡方式，教室會打電話跟你約試上時間。</p>
+      <!-- data-netlify 讓 Netlify 自動接收表單，不需要自己寫後端 -->
+      <form name="trial" method="POST" data-netlify="true" netlify-honeypot="website" id="trial">
+        <input type="hidden" name="form-name" value="trial">
+        <p hidden><label>請勿填寫 <input name="website" tabindex="-1" autocomplete="off"></label></p>
+        <label>聯絡人姓名<input name="name" required autocomplete="name" maxlength="50"></label>
+        <label>聯絡電話<input name="phone" type="tel" required autocomplete="tel" minlength="8" maxlength="20"></label>
+        <label>上課者年齡<input name="age" type="number" min="3" max="99" required inputmode="numeric"></label>
+        <label>想上的課<select name="course" id="course-select"><option>還不確定</option></select></label>
+        <label class="full">方便上課的時間（選填）<input name="time" placeholder="例：週六上午" maxlength="100"></label>
+        <label class="full">備註（選填）<textarea name="note" rows="2" maxlength="500"></textarea></label>
+        <label class="full check"><input type="checkbox" name="consent" value="同意" required><span>我同意教室依<a href="privacy.html" target="_blank">個人資料說明</a>使用以上資料。未滿 18 歲請由家長填寫。</span></label>
+        <button class="send full" type="submit">送出預約</button>
+        <p class="full status" id="status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer><dl id="contact"></dl><p><span data-school></span><span id="license"></span><a href="privacy.html">個人資料說明</a></p></footer>
+<div id="cursor" aria-hidden="true"></div>
+<aside id="todo" hidden></aside>
+
+<script src="content.js"></script>
+<script src="pear.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
