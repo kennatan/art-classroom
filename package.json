@@ -1,0 +1,14 @@
+{
+  "name": "art-classroom",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && wrangler d1 migrations apply DB --local && wrangler dev",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "test": "node build.mjs && node --no-warnings --test test/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

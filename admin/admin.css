@@ -1,0 +1,25 @@
+:root{--ink:#26122e;--pale:#efe8f8;--pear:#cdd63c;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pale);color:var(--ink);font:500 16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;padding:20px clamp(16px,3vw,40px);background:var(--ink);color:#fff}
+.bar h1{margin:0;font-size:24px}
+.bar p{margin:0}
+main{padding:20px clamp(16px,3vw,40px) 60px}
+.tools{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:12px}
+.btn,button{display:inline-block;border:2px solid var(--ink);background:#fff;border-radius:99px;padding:6px 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover,button:hover{background:var(--pear)}
+button.del{border-color:var(--bad);color:var(--bad);padding:4px 12px;font-size:14px}
+button.del:hover{background:var(--bad);color:#fff}
+#status{margin:0 0 12px}
+#status.bad{color:var(--bad);font-weight:700}
+.wrap{overflow-x:auto;background:#fff;border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #ddd}
+th{font-size:14px;background:#f7f3fc;white-space:nowrap}
+td.note-cell{max-width:280px;white-space:pre-wrap;overflow-wrap:anywhere}
+tr.done td{color:#6b5f72}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.note{font-size:14px;margin-top:16px}

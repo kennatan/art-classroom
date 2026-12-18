@@ -81,11 +81,12 @@ privacy = fillId(privacy, "n", esc(C.schoolName));
 privacy = fillId(privacy, "c", esc([C.phone, C.email, C.address].filter(Boolean).join("、")));
 privacy = replaceOnce(privacy, /<title>[^<]*<\/title>/, `<title>個人資料說明｜${esc(C.schoolName)}</title>`);
 
-/* robots.txt：歡迎搜尋引擎和 AI 爬蟲，但不讓它們打表單 API */
+/* robots.txt：歡迎搜尋引擎和 AI 爬蟲，但不讓它們打表單 API 和後台 */
 const robots = `# 歡迎搜尋引擎與 AI 助理讀取本站公開內容
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin/
 ${SITE ? `\nSitemap: ${SITE}/sitemap.xml\n` : ""}`;
 
 const today = new Date().toISOString().slice(0, 10);
@@ -126,6 +127,7 @@ fs.rmSync(OUT, {recursive: true, force: true});
 fs.mkdirSync(OUT);
 const STATIC = ["app.js", "content.js", "render.js", "pear.js", "privacy.js", "style.css", "favicon.svg", "_headers", ogImage].filter(Boolean);
 for (const f of STATIC) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
+fs.cpSync(path.join(ROOT, "admin"), path.join(OUT, "admin"), {recursive: true}); // 教室後台（由 Cloudflare Access 保護）
 if (fs.existsSync(path.join(ROOT, "photos"))) fs.cpSync(path.join(ROOT, "photos"), path.join(OUT, "photos"), {recursive: true});
 const files = {"index.html": html, "privacy.html": privacy, "robots.txt": robots, "llms.txt": llms, ...(SITE && {"sitemap.xml": sitemap})};
 for (const [f, s] of Object.entries(files)) fs.writeFileSync(path.join(OUT, f), s);

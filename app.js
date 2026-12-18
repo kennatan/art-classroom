@@ -99,7 +99,7 @@ size(); tell();
 (async () => { await sweep(zig(300, 430, 40, 330), "#cdd63c", calm ? 0 : 1300); if (!touched && !washes) await sweep([[300, 250], [330, 330], [290, 420]], "#f0452a", calm ? 0 : 500); setTimeout(work, 100); })();
 
 /* 表單 */
-// 預設送到同網站的 /api/trial（Cloudflare Pages Function，見 functions/api/trial.js）
+// 預設送到同網站的 /api/trial（Cloudflare Worker，見 src/trial.js）
 const local = ["localhost", "127.0.0.1", ""].includes(location.hostname), form = $("#trial"), status = $("#status");
 const noForm = !C.formEndpoint && location.hostname.endsWith(".github.io");
 const opened = Date.now();

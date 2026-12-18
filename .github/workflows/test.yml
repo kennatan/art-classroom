@@ -1,0 +1,23 @@
+# 每個 PR 和推送到 main 時自動跑測試。搭配 main 的分支保護「必須通過檢查」，測試沒過就不能合併。
+# 這裡只跑測試，不部署、不碰任何密碼；部署由 Cloudflare 在合併後自動進行。
+name: test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 用 commit 固定版本，避免第三方標籤被改掉時執行到別的程式
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test

@@ -1,4 +1,4 @@
-# Cloudflare Pages 會讀這個檔案，替每個回應加上安全標頭
+# Cloudflare 會讀這個檔案，替靜態網頁加上安全標頭（Worker 自己的回應在 src/worker.js 加）
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -8,8 +8,3 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
 
-# 部署時自動產生的預覽網址（*.pages.dev）不給搜尋引擎收錄，避免和正式網址搶排名
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-https://:version.:project.pages.dev/*
-  X-Robots-Tag: noindex

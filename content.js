@@ -15,10 +15,10 @@ window.CONTENT = {
   city: "",                        // 例：台北市大安區，讓「附近的美術教室」搜尋找得到
 
   // Cloudflare Turnstile 的 Site Key（公開的那一把），防止機器人灌表單。
-  // Secret Key 不要寫在這裡，要設在 Cloudflare Pages 的環境變數 TURNSTILE_SECRET。
+  // Secret Key 不要寫在這裡，要設在 Cloudflare Worker 的密碼 TURNSTILE_SECRET。
   turnstileSiteKey: "",
 
-  // 表單收件網址。留空就送到同網站的 /api/trial（Cloudflare Pages Function），通常不用改。
+  // 表單收件網址。留空就送到同網站的 /api/trial（Cloudflare Worker，見 src/trial.js），通常不用改。
   formEndpoint: "",
 
   // short 請維持兩個字，會以大字排在梨的左右兩側

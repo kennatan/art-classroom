@@ -1,0 +1,43 @@
+// Cloudflare Worker 設定。合併到 main 後，Cloudflare 會自動執行 npm run deploy（見 DEPLOY.md 第 2 步）。
+// 這個檔案是公開的，裡面不放任何密碼。密碼一律設在 Cloudflare 後台的「變數與密碼」，類型選「密碼」。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "art-classroom",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+
+  // 只用正式網域對外，不開 *.workers.dev 和預覽網址：這些網址不在 Cloudflare Access 的保護範圍內
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // 靜態網頁（node build.mjs 產生的 dist/）。/api 和 /admin 一律先經過 Worker 檢查
+  "build": { "command": "node build.mjs" },
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+  },
+
+  // 預約資料庫。database_id 換成你在 Cloudflare 建立的 D1 資料庫 ID（不是密碼，可以公開）
+  "d1_databases": [
+    { "binding": "DB", "database_name": "art-classroom", "database_id": "REPLACE_WITH_D1_DATABASE_ID", "migrations_dir": "migrations" }
+  ],
+
+  // 寄「有新預約」通知信。只能寄到在 Email Routing 驗證過的信箱
+  "send_email": [{ "name": "EMAIL" }],
+
+  // 同一個 IP 每 60 秒最多送 3 次表單
+  "ratelimits": [
+    { "name": "TRIAL_LIMIT", "namespace_id": "1001", "simple": { "limit": 3, "period": 60 } }
+  ],
+
+  // 每天台灣時間凌晨 3 點，刪除超過保存期限的預約
+  "triggers": { "crons": ["0 19 * * *"] },
+
+  // 不是密碼的設定
+  "vars": {
+    "RETENTION_DAYS": "180"
+  },
+
+  "observability": { "enabled": true }
+}
