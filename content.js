@@ -8,8 +8,17 @@ window.CONTENT = {
   hours: "",                       // 例：週二至週日 10:00–20:00
   licenseNo: "",                   // 補習班立案字號
 
-  // 表單收件網址（例如 Formspree 給的 https://formspree.io/f/xxxx）。
-  // 網站放在 GitHub Pages 時一定要填，否則預約按鈕會停用；放在 Netlify 可留空。
+  // 正式網址，結尾不要加 /。部署時用來產生 sitemap、canonical、結構化資料，一定要填。
+  siteUrl: "",                     // 例：https://www.example-art.tw
+  // 一句話介紹教室，會出現在搜尋結果、分享預覽和 AI 摘要（llms.txt）
+  description: "蠟筆、拼貼、素描、水彩、油畫、漫畫與陶土課程，依年齡與程度分班，可線上預約試上。",
+  city: "",                        // 例：台北市大安區，讓「附近的美術教室」搜尋找得到
+
+  // Cloudflare Turnstile 的 Site Key（公開的那一把），防止機器人灌表單。
+  // Secret Key 不要寫在這裡，要設在 Cloudflare Pages 的環境變數 TURNSTILE_SECRET。
+  turnstileSiteKey: "",
+
+  // 表單收件網址。留空就送到同網站的 /api/trial（Cloudflare Pages Function），通常不用改。
   formEndpoint: "",
 
   // short 請維持兩個字，會以大字排在梨的左右兩側
@@ -39,7 +48,7 @@ window.CONTENT = {
   ],
 
   // 有照片後，把圖檔放進 site/photos，再加到這裡；沒有資料時整區隱藏。
-  // 例：{ image: "photos/work-01.jpg", title: "作品名稱", note: "水彩，10 歲" }
+  // 例：{ image: "photos/work-01.jpg", title: "作品名稱", note: "水彩，10 歲", alt: "描述畫面內容，給看不到圖的人" }
   works: [],
   // 例：{ image: "photos/teacher-01.jpg", title: "老師姓名", note: "學歷或專長" }
   teachers: [],
