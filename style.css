@@ -57,6 +57,7 @@ ol{list-style:none}
 details{border-top:3px solid var(--ink)}
 summary{list-style:none;cursor:pointer;padding:24px 0;font-size:clamp(20px,1.9vw,27px);font-weight:700;line-height:1.35;display:flex;justify-content:space-between;gap:20px}
 summary::-webkit-details-marker{display:none}
+summary h3{font:inherit}
 summary::after{content:"";flex:none;width:22px;height:22px;margin-top:6px;background:var(--pear);border:3px solid var(--ink);border-radius:58% 42% 55% 45%/48% 60% 40% 52%;transition:background .2s}
 details[open] summary::after{background:#f0452a}
 details p{padding:0 60px 28px 0;max-width:36em}
@@ -98,6 +99,8 @@ footer p a{margin-left:auto}
 #todo{position:fixed;left:var(--pad);top:76px;z-index:19;max-width:330px;display:flex;gap:10px;align-items:start;background:#fff;color:var(--ink);font-size:14px;line-height:1.5;padding:10px 14px;border-radius:12px}
 #todo button{background:none;border:0;font-size:22px;line-height:1;cursor:pointer}
 .doc{max-width:720px;margin:auto;padding:56px 22px 90px}
+header.doc{padding-bottom:0}
+header.doc+main.doc{padding-top:0}
 .doc h1{font-size:40px;font-weight:900;margin:20px 0}
 .doc h2{font-size:22px;margin:32px 0 8px}
 

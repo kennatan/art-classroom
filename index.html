@@ -11,6 +11,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta name="theme-color" content="#cdb8e8">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--seo-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700;900&display=swap">
@@ -38,41 +39,42 @@
         <p class="side">從幼兒到成人，七種媒材分班上課。<br><a href="#course-0">往下看同一顆梨的七種畫法</a></p>
       </div>
     </section>
+    <!--courses-->
   </div>
 
-  <section class="plain" id="start">
-    <h2>第一次來，<br>先試上一堂。</h2>
+  <section class="plain" id="start" aria-labelledby="start-title">
+    <h2 id="start-title">第一次來，<br>先試上一堂。</h2>
     <ol id="steps"></ol>
   </section>
 
-  <section class="plain" id="works" hidden><h2>學生作品</h2><div class="photos" id="work-list"></div></section>
-  <section class="plain" id="teachers" hidden><h2>老師</h2><div class="photos" id="teacher-list"></div></section>
+  <section class="plain" id="works" hidden aria-labelledby="works-title"><h2 id="works-title">學生作品</h2><div class="photos" id="work-list"></div></section>
+  <section class="plain" id="teachers" hidden aria-labelledby="teachers-title"><h2 id="teachers-title">老師</h2><div class="photos" id="teacher-list"></div></section>
 
-  <section class="plain" id="faq">
-    <h2>報名前<br>常問的事</h2>
+  <section class="plain" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">報名前<br>常問的事</h2>
     <div id="faq-list"></div>
   </section>
 
-  <section class="book" id="book">
+  <section class="book" id="book" aria-labelledby="book-title">
     <div class="mine">
       <canvas id="mine" role="img" aria-label="你在首頁畫的梨"></canvas>
       <p id="mine-text"></p>
       <p><button class="text" id="save" type="button">存成圖片</button><a class="text" href="#hero">回去再畫幾筆</a></p>
     </div>
     <div>
-      <h2>下一顆，<br>來教室畫。</h2>
+      <h2 id="book-title">下一顆，<br>來教室畫。</h2>
       <p class="intro">留下聯絡方式，教室會打電話跟你約試上時間。</p>
-      <!-- data-netlify 讓 Netlify 自動接收表單，不需要自己寫後端 -->
-      <form name="trial" method="POST" data-netlify="true" netlify-honeypot="website" id="trial">
-        <input type="hidden" name="form-name" value="trial">
+      <!-- 送到 functions/api/trial.js；沒有 JavaScript 時也能直接送出 -->
+      <form name="trial" method="POST" action="/api/trial" id="trial" aria-labelledby="book-title">
         <p hidden><label>請勿填寫 <input name="website" tabindex="-1" autocomplete="off"></label></p>
         <label>聯絡人姓名<input name="name" required autocomplete="name" maxlength="50"></label>
-        <label>聯絡電話<input name="phone" type="tel" required autocomplete="tel" minlength="8" maxlength="20"></label>
+        <label>聯絡電話<input name="phone" type="tel" required autocomplete="tel" minlength="8" maxlength="20" pattern="[0-9+\(\)#\- ]{8,20}" title="8 到 20 位數字，可含 +、-、括號、空白"></label>
         <label>上課者年齡<input name="age" type="number" min="3" max="99" required inputmode="numeric"></label>
         <label>想上的課<select name="course" id="course-select"><option>還不確定</option></select></label>
         <label class="full">方便上課的時間（選填）<input name="time" placeholder="例：週六上午" maxlength="100"></label>
         <label class="full">備註（選填）<textarea name="note" rows="2" maxlength="500"></textarea></label>
         <label class="full check"><input type="checkbox" name="consent" value="同意" required><span>我同意教室依<a href="privacy.html" target="_blank">個人資料說明</a>使用以上資料。未滿 18 歲請由家長填寫。</span></label>
+        <div class="full" id="captcha"></div>
         <button class="send full" type="submit">送出預約</button>
         <p class="full status" id="status" role="status"></p>
       </form>
@@ -85,6 +87,7 @@
 <aside id="todo" hidden></aside>
 
 <script src="content.js"></script>
+<script src="render.js"></script>
 <script src="pear.js"></script>
 <script src="app.js"></script>
 </body>

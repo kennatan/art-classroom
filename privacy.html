@@ -4,27 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>個人資料說明</title>
+<meta name="description" content="預約表單蒐集哪些資料、用途、保存期間，以及你的權利。">
+<!--seo-->
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="doc"><a href="./">回首頁</a></header>
 <main class="doc">
-<a href="./">回首頁</a>
 <h1>個人資料說明</h1>
 <p><span id="n"></span>透過預約表單蒐集以下資料，用途是安排試上和回覆報名問題。</p>
 <h2>蒐集的資料</h2>
 <p>聯絡人姓名、電話、上課者年齡、想上的課、方便的時間與備註。</p>
 <h2>使用期間、地區與對象</h2>
-<p>資料由教室人員使用，保存到試上與報名聯繫結束為止。表單由第三方表單服務代為接收，資料可能存放在台灣以外的地區。</p>
+<p>資料由教室人員使用，保存到試上與報名聯繫結束為止。網站由 Cloudflare 代管，預約資料會存進教室的 Google 試算表並以 Email 通知教室，這些服務的主機可能位於台灣以外的地區。</p>
+<p>為了阻擋機器人大量送出表單，網站使用 Cloudflare Turnstile 人機驗證，它會讀取瀏覽器的技術資訊（例如 IP 位址），只用於判斷是否為真人。</p>
 <h2>你的權利</h2>
 <p>依個人資料保護法第 3 條，你可以查詢、閱覽、索取複本、更正、要求停止使用或刪除你的資料。請用以下方式聯絡教室：<span id="c"></span></p>
 <h2>不提供資料的影響</h2>
 <p>你可以不填。少了姓名或電話，教室就無法跟你約試上時間。</p>
 </main>
 <script src="content.js"></script>
-<script>
-document.getElementById("n").textContent = CONTENT.schoolName;
-document.getElementById("c").textContent = [CONTENT.phone, CONTENT.email, CONTENT.address].filter(Boolean).join("、") || "（請先在 content.js 填寫電話或 Email）";
-</script>
+<script src="privacy.js"></script>
 </body>
 </html>

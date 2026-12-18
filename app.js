@@ -1,32 +1,19 @@
 (() => {
-const C = window.CONTENT, P = window.PEAR, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const C = window.CONTENT, P = window.PEAR, R = window.RENDER, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const GROUND = {crayon:["#2f4fd0","#ffffff"], collage:["#ff7a45","#26122e"], sketch:["#e7e8ec","#26122e"], water:["#c5e6ec","#26122e"], oil:["#17433a","#f4f7dc"], comic:["#ff8fb8","#26122e"], clay:["#4a2030","#ffe9da"]};
 
-/* 內容 */
+/* 內容：部署版的 HTML 已經由 build.mjs 預先填好，本機預覽時才由這裡補上 */
+const fill = (sel, html) => { const e = $(sel); if (!e.children.length) e.innerHTML = html; };
 $$("[data-school]").forEach(e => e.textContent = C.schoolName);
 if (C.licenseNo) $("#license").textContent = "立案字號：" + C.licenseNo;
-$("#track").insertAdjacentHTML("beforeend", C.courses.map((c, i) => {
-  const [bg, fg] = GROUND[c.id] || ["#cdb8e8", P.INK], s = [...c.short];
-  return `<section class="scene course" id="course-${i}" data-id="${esc(c.id)}" style="--bg:${bg};--fg:${fg}"><p class="big" aria-hidden="true"><span>${esc(s[0] || "")}</span><span>${esc(s.slice(1).join(""))}</span></p><div class="band"><div class="lead"><h2>${esc(c.name)}</h2><p>${esc(c.desc)}</p></div><div class="side"><p>${[c.age, c.schedule, c.price || "學費請洽教室"].filter(Boolean).map(esc).join("<br>")}</p><a href="#book" data-course="${esc(c.name)}">預約這門課</a></div></div></section>`;
-}).join(""));
-$("#jump").innerHTML = C.courses.map((c, i) => `<a href="#course-${i}">${esc(c.short)}</a>`).join("");
-C.courses.forEach(c => $("#course-select").add(new Option(c.name)));
+if (!$(".course")) $("#track").insertAdjacentHTML("beforeend", R.courses(C));
+fill("#jump", R.jump(C));
+if ($("#course-select").options.length < 2) $("#course-select").innerHTML = R.options(C);
 $("#track").addEventListener("click", e => { const a = e.target.closest("[data-course]"); if (a) $("#course-select").value = a.dataset.course; });
-$("#steps").innerHTML = C.steps.map(s => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join("");
-$("#faq-list").innerHTML = C.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
-[["works", "#work-list"], ["teachers", "#teacher-list"]].forEach(([k, s]) => {
-  if (!C[k].length) return; $("#" + k).hidden = false;
-  $(s).innerHTML = C[k].map(w => `<figure><img src="${esc(w.image)}" alt="${esc(w.title)}" loading="lazy"><figcaption><b>${esc(w.title)}</b>${esc(w.note || "")}</figcaption></figure>`).join("");
-});
-const rows = [];
-if (C.phone) rows.push(["電話", `<a href="tel:${esc(C.phone.replace(/[^\d+]/g, ""))}">${esc(C.phone)}</a>`]);
-if (C.lineUrl) rows.push(["LINE", `<a href="${esc(C.lineUrl)}" target="_blank" rel="noopener">加入好友</a>`]);
-if (C.email) rows.push(["Email", `<a href="mailto:${esc(C.email)}">${esc(C.email)}</a>`]);
-if (C.address) rows.push(["地址", `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(C.address)}" target="_blank" rel="noopener">${esc(C.address)}</a>`]);
-if (C.hours) rows.push(["時間", esc(C.hours)]);
-$("#contact").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+fill("#steps", R.steps(C));
+fill("#faq-list", R.faq(C));
+[["works", "#work-list"], ["teachers", "#teacher-list"]].forEach(([k, s]) => { if (C[k].length) { $("#" + k).hidden = false; fill(s, R.gallery(C[k])); } });
+fill("#contact", R.contact(C));
 
 /* 梨：固定在畫面中央，每個色塊經過時換成該色塊的畫法 */
 const canvas = $("#pear"), ctx = canvas.getContext("2d"), scenes = $$(".scene"), hero = $("#hero");
@@ -112,23 +99,36 @@ size(); tell();
 (async () => { await sweep(zig(300, 430, 40, 330), "#cdd63c", calm ? 0 : 1300); if (!touched && !washes) await sweep([[300, 250], [330, 330], [290, 420]], "#f0452a", calm ? 0 : 500); setTimeout(work, 100); })();
 
 /* 表單 */
+// 預設送到同網站的 /api/trial（Cloudflare Pages Function，見 functions/api/trial.js）
 const local = ["localhost", "127.0.0.1", ""].includes(location.hostname), form = $("#trial"), status = $("#status");
 const noForm = !C.formEndpoint && location.hostname.endsWith(".github.io");
+const opened = Date.now();
+const say = (t, ok) => { status.textContent = t; status.className = "full status " + (ok ? "ok" : "bad"); };
 if (noForm) {
   const b = form.querySelector("button"); b.disabled = true; b.textContent = "線上預約尚未開放";
   status.textContent = C.phone ? "請直接撥打 " + C.phone + " 預約試上。" : "";
 }
+// Cloudflare Turnstile 人機驗證：表單捲到眼前才載入，不拖慢首頁
+let captcha = null;
+if (C.turnstileSiteKey && !local && !noForm) new IntersectionObserver((e, o) => {
+  if (!e[0].isIntersecting) return; o.disconnect();
+  const box = $("#captcha");
+  window.onTurnstile = () => { captcha = window.turnstile.render(box, {sitekey: C.turnstileSiteKey, language: "zh-tw", appearance: "interaction-only"}); };
+  const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstile&render=explicit"; s.async = true; document.head.append(s);
+}, {rootMargin: "600px"}).observe(form);
 form.addEventListener("submit", async e => {
   e.preventDefault();
-  const say = (t, ok) => { status.textContent = t; status.className = "full status " + (ok ? "ok" : "bad"); };
   if (noForm) return;
   if (local) return say("這是本機預覽，資料沒有送出。", false);
   const btn = form.querySelector("button"); btn.disabled = true; btn.textContent = "送出中…";
   try {
-    const r = await fetch(C.formEndpoint || "/", {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}, body: new URLSearchParams(new FormData(form)).toString()});
-    if (!r.ok) throw new Error(r.status);
+    const data = new FormData(form); data.set("elapsed", Date.now() - opened);
+    const r = await fetch(C.formEndpoint || form.action, {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}, body: new URLSearchParams(data).toString()});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw {msg: j.error};
     form.reset(); say("收到你的預約了，教室會打電話跟你約時間。", true);
-  } catch { say("沒有送出成功，你填的內容還在。請再試一次" + (C.phone ? "，或直接撥打 " + C.phone : "") + "。", false); }
+  } catch (err) { say((err.msg || "沒有送出成功。") + "你填的內容還在，請再試一次" + (C.phone ? "，或直接撥打 " + C.phone : "") + "。", false); }
+  if (captcha !== null) window.turnstile.reset(captcha);
   btn.disabled = false; btn.textContent = "送出預約";
 });
 
